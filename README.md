@@ -1,5 +1,5 @@
 # PrepKit
-PrepKit is a native Google Workspace add-on that streamlines my English lesson planning.
+PrepKit is a native Google Workspace add-on that streamlines my English tutoring prep.
 
 # Features:
 Lesson Architecture: Clean session headers, active recall blocks, and rigorous analytical scaffolds (Point → Technique/Quote → Surface Effect → Deeper Thought → Context → Evaluation).
