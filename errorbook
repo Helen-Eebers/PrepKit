@@ -1,0 +1,517 @@
+/**
+ * PrepKit v9 — Elite Tutoring Booklet Studio
+ * Styled with Riot / League Client & Matrix UI Aesthetics
+ */
+
+function onOpen(e) {
+  DocumentApp.getUi()
+    .createAddonMenu()
+    .addItem('Open PrepKit Studio', 'showSidebar')
+    .addToUi();
+}
+
+function showSidebar() {
+  const html = HtmlService.createHtmlOutputFromFile('Sidebar')
+    .setTitle('PrepKit Studio')
+    .setWidth(340);
+  DocumentApp.getUi().showSidebar(html);
+}
+
+function getSafeInsertIndex(body) {
+  const doc = DocumentApp.getActiveDocument();
+  const cursor = doc.getCursor();
+  if (!cursor) return body.getNumChildren();
+
+  let el = cursor.getElement();
+  while (el && el.getParent() && el.getParent().getType() !== DocumentApp.ElementType.BODY_SECTION) {
+    el = el.getParent();
+  }
+  if (!el || el.getType() === DocumentApp.ElementType.BODY_SECTION) {
+    return body.getNumChildren();
+  }
+  return body.getChildIndex(el) + 1;
+}
+
+function getBoxPalette(boxTheme) {
+  if (boxTheme === 'dark') {
+    return {
+      isDark: true,
+      headerBg: '#0F172A',
+      headerText: '#FDE68A',
+      labelBg: '#1E293B',
+      labelText: '#93C5FD',
+      bodyBg: '#1E293B',
+      bodyAltBg: '#0F172A',
+      bodyText: '#F8FAFC',
+      mutedText: '#CBD5E1',
+      border: '#334155'
+    };
+  }
+  return {
+    isDark: false,
+    headerBg: '#1E3A8A',
+    headerText: '#FFFFFF',
+    labelBg: '#EFF6FF',
+    labelText: '#1E3A8A',
+    bodyBg: '#FFFFFF',
+    bodyAltBg: '#F8FAFC',
+    bodyText: '#1E293B',
+    mutedText: '#475569',
+    border: '#CBD5E1'
+  };
+}
+
+/**
+ * 1. LESSON HEADER
+ */
+function insertLessonHeader(customTopic) {
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+  const today = Utilities.formatDate(new Date(), 'Australia/Sydney', 'dd/MM/yyyy');
+  const topicText = (customTopic && customTopic.trim()) ? customTopic.trim() : 'Advanced Textual Analysis & Discursive Practice';
+
+  const datePara = body.insertParagraph(idx++, `DATE: ${today}`);
+  datePara.setFontFamily('Inter');
+  datePara.setFontSize(10);
+  datePara.setBold(true);
+  datePara.setForegroundColor('#B45309');
+  datePara.setSpacingBefore(10);
+  datePara.setSpacingAfter(3);
+
+  const title = body.insertParagraph(idx++, topicText);
+  title.setFontFamily('Georgia');
+  title.setFontSize(22);
+  title.setBold(true);
+  title.setForegroundColor('#1E3A8A');
+  title.setSpacingAfter(8);
+
+  body.insertHorizontalRule(idx++);
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+
+/**
+ * 2. COLLECTIVE KEY BANNER
+ */
+function insertCollectiveKeyBanner(boxTheme) {
+  const p = getBoxPalette(boxTheme);
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  const table = body.insertTable(idx++, [['', '']]);
+  table.setBorderColor(p.border);
+  table.setBorderWidth(1);
+
+  const numCell = table.getCell(0, 0);
+  numCell.setBackgroundColor('#1E3A8A');
+  numCell.setWidth(145);
+  numCell.setPaddingTop(12).setPaddingBottom(12).setPaddingLeft(12).setPaddingRight(12);
+
+  const bigNum = numCell.getChild(0).asParagraph();
+  bigNum.setText('5 / 6 Keys 🔑');
+  bigNum.setFontFamily('Georgia');
+  bigNum.setFontSize(18);
+  bigNum.setBold(true);
+  bigNum.setForegroundColor('#FDE68A');
+  bigNum.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  bigNum.setSpacingAfter(2);
+
+  const sub = numCell.appendParagraph('BLOOKET CHALLENGE');
+  sub.setFontFamily('Inter');
+  sub.setFontSize(8.5);
+  sub.setBold(true);
+  sub.setForegroundColor('#E2E8F0');
+  sub.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+
+  const infoCell = table.getCell(0, 1);
+  infoCell.setBackgroundColor(p.isDark ? '#1E293B' : '#F8FAFC');
+  infoCell.setPaddingTop(12);
+  infoCell.setPaddingBottom(12);
+  infoCell.setPaddingLeft(14);
+  infoCell.setPaddingRight(14);
+
+  const desc = infoCell.getChild(0).asParagraph();
+  desc.setText('• Earn +1 for excellent responses or grades.\n• -1 Lesson Tax');
+  desc.setFontFamily('Inter');
+  desc.setFontSize(12);
+  desc.setForegroundColor(p.bodyText);
+
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+
+/**
+ * 3. INDIVIDUAL STUDENT KEY LEDGER
+ */
+function insertIndividualKeyTable(boxTheme) {
+  const p = getBoxPalette(boxTheme);
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  const h = body.insertParagraph(idx++, 'Student Keys');
+  h.setFontFamily('Georgia');
+  h.setFontSize(15);
+  h.setBold(true);
+  h.setForegroundColor('#1E3A8A');
+  h.setSpacingBefore(8);
+  h.setSpacingAfter(6);
+
+  const data = [
+    ['Student Name', 'Keys Collected'],
+    ['Student 1', '🔑 🔑'],
+    ['Student 2', '🔑 🔑 🔑'],
+    ['Student 3', '🔑']
+  ];
+
+  const table = body.insertTable(idx++, data);
+  table.setBorderColor(p.border);
+  table.setBorderWidth(1);
+
+  for (let r = 0; r < data.length; r++) {
+    for (let c = 0; c < 2; c++) {
+      const cell = table.getCell(r, c);
+      cell.setPaddingTop(7);
+      cell.setPaddingBottom(7);
+      cell.setPaddingLeft(10);
+      cell.setPaddingRight(10);
+      const para = cell.getChild(0).asParagraph();
+      para.setFontFamily('Inter');
+      para.setFontSize(12);
+
+      if (c === 1) para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+
+      if (r === 0) {
+        cell.setBackgroundColor(p.headerBg);
+        para.setBold(true);
+        para.setForegroundColor(p.headerText);
+      } else {
+        cell.setBackgroundColor(r % 2 === 0 ? p.bodyAltBg : p.bodyBg);
+        para.setForegroundColor(p.bodyText);
+      }
+    }
+  }
+
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+
+/**
+ * 4. WHAT DO WE REMEMBER?
+ */
+function insertRecallBlock(boxTheme) {
+  const p = getBoxPalette(boxTheme);
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  const table = body.insertTable(idx++, [['']]);
+  table.setBorderColor(p.border);
+  table.setBorderWidth(p.isDark ? 1 : 0);
+
+  const cell = table.getCell(0, 0);
+  cell.setBackgroundColor(p.isDark ? '#1E293B' : '#F1F5F9');
+  cell.setPaddingTop(12);
+  cell.setPaddingBottom(12);
+  cell.setPaddingLeft(16);
+  cell.setPaddingRight(14);
+
+  const h = cell.getChild(0).asParagraph();
+  h.setText('What do we remember?');
+  h.setFontFamily('Georgia');
+  h.setFontSize(14);
+  h.setBold(true);
+  h.setForegroundColor(p.isDark ? '#93C5FD' : '#1E3A8A');
+  h.setSpacingAfter(6);
+
+  const prompts = ['1. ', '2. '];
+  prompts.forEach((line, i) => {
+    const para = cell.appendParagraph(line);
+    para.setFontFamily('Inter');
+    para.setFontSize(12);
+    para.setForegroundColor(p.bodyText);
+    para.setSpacingAfter(i === prompts.length - 1 ? 0 : 4);
+  });
+
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+
+/**
+ * 5. ANALYSIS SCAFFOLD
+ */
+function insertAnalysisScaffold(boxTheme) {
+  const p = getBoxPalette(boxTheme);
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  const h = body.insertParagraph(idx++, 'Analysis Scaffold');
+  h.setFontFamily('Georgia');
+  h.setFontSize(16);
+  h.setBold(true);
+  h.setForegroundColor('#1E3A8A');
+  h.setSpacingBefore(8);
+  h.setSpacingAfter(4);
+
+  const scaffoldRows = [
+    ['Point', ''],
+    ['Technique + Short Quote', ''],
+    ['Surface Level Effect', ''],
+    ['Deeper Thought', ''],
+    ['Context / Purpose / Audience', ''],
+    ['Evaluation', '']
+  ];
+
+  const table = body.insertTable(idx++, scaffoldRows);
+  table.setBorderColor(p.border);
+  table.setBorderWidth(1);
+
+  for (let r = 0; r < scaffoldRows.length; r++) {
+    const left = table.getCell(r, 0);
+    left.setBackgroundColor(p.isDark ? '#0F172A' : '#F8FAFC');
+    left.setWidth(220);
+    left.setPaddingTop(10);
+    left.setPaddingBottom(10);
+    left.setPaddingLeft(12);
+    left.setPaddingRight(12);
+    const lp = left.getChild(0).asParagraph();
+    lp.setFontFamily('Inter');
+    lp.setFontSize(12);
+    lp.setBold(true);
+    lp.setForegroundColor(p.isDark ? '#93C5FD' : '#1E3A8A');
+
+    const right = table.getCell(r, 1);
+    right.setBackgroundColor(p.bodyBg);
+    right.setPaddingTop(10);
+    right.setPaddingBottom(10);
+    right.setPaddingLeft(12);
+    const rp = right.getChild(0).asParagraph();
+    rp.setFontFamily('Inter');
+    rp.setFontSize(12);
+    rp.setForegroundColor(p.bodyText);
+  }
+
+  const highlightGuide = body.insertParagraph(idx++, 'Self-Highlight Legend:   🟩 Green = What (Direct)   🟧 Orange = So What (Insight)   🟪 Purple = Why (Context)');
+  highlightGuide.setFontFamily('Inter');
+  highlightGuide.setFontSize(12);
+  highlightGuide.setForegroundColor('#475569');
+  highlightGuide.setSpacingBefore(6);
+  highlightGuide.setSpacingAfter(6);
+
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+
+/**
+ * 6. WORKING CANVAS
+ */
+function insertWritingCanvas(boxTheme) {
+  const p = getBoxPalette(boxTheme);
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  const table = body.insertTable(idx++, [['']]);
+  table.setBorderColor(p.border);
+  table.setBorderWidth(1);
+
+  const cell = table.getCell(0, 0);
+  cell.setBackgroundColor(p.isDark ? '#1E293B' : '#FAFAFA');
+  cell.setPaddingTop(14);
+  cell.setPaddingBottom(50);
+  cell.setPaddingLeft(16);
+  cell.setPaddingRight(16);
+
+  const h = cell.getChild(0).asParagraph();
+  h.setText('Working Space & Planning Canvas');
+  h.setFontFamily('Inter');
+  h.setFontSize(12);
+  h.setBold(true);
+  h.setForegroundColor(p.mutedText);
+
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+
+/**
+ * 7. NAPLAN CRITERIA MATRIX
+ */
+function insertNaplanMatrix(boxTheme) {
+  const p = getBoxPalette(boxTheme);
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  const h = body.insertParagraph(idx++, 'NAPLAN Criteria Matrix');
+  h.setFontFamily('Georgia');
+  h.setFontSize(16);
+  h.setBold(true);
+  h.setForegroundColor('#1E3A8A');
+  h.setSpacingBefore(8);
+  h.setSpacingAfter(6);
+
+  const criteriaData = [
+    ['Criteria', 'Out of', 'Score', 'Notes / Feed-Forward'],
+    ['Audience', '6', '', ''],
+    ['Text structure *', '4', '', ''],
+    ['Ideas', '5', '', ''],
+    ['Characters and setting *', '4', '', ''],
+    ['Vocab', '5', '', ''],
+    ['Cohesion', '4', '', ''],
+    ['Paragraphs *', '3', '', ''],
+    ['Sentence structure', '6', '', ''],
+    ['Punctuation', '5', '', ''],
+    ['Spelling', '6', '', '']
+  ];
+
+  const table = body.insertTable(idx++, criteriaData);
+  table.setBorderColor(p.border);
+  table.setBorderWidth(1);
+
+  for (let r = 0; r < criteriaData.length; r++) {
+    for (let c = 0; c < 4; c++) {
+      const cell = table.getCell(r, c);
+      cell.setPaddingTop(6);
+      cell.setPaddingBottom(6);
+      cell.setPaddingLeft(10);
+      cell.setPaddingRight(10);
+      const para = cell.getChild(0).asParagraph();
+      para.setFontFamily('Inter');
+      para.setFontSize(12);
+
+      if (c === 1 || c === 2) {
+        para.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+      }
+
+      if (r === 0) {
+        cell.setBackgroundColor(p.headerBg);
+        para.setBold(true);
+        para.setForegroundColor(p.headerText);
+      } else {
+        cell.setBackgroundColor(r % 2 === 0 ? p.bodyAltBg : p.bodyBg);
+        para.setForegroundColor(p.bodyText);
+        if (c === 0) para.setBold(true);
+      }
+    }
+  }
+
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+
+/**
+ * 7. STREAMLINED PEER REVIEW (Bulleted Stars & Full-Width Rewritten Response)
+ */
+function insertPeerReviewTable() {
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  const h = body.insertParagraph(idx++, 'Peer Review & Edit-Mark');
+  h.setFontFamily('Georgia');
+  h.setFontSize(16);
+  h.setBold(true);
+  h.setForegroundColor('#1E3A8A');
+  h.setSpacingBefore(8);
+  h.setSpacingAfter(6);
+
+  const grid = [
+    ['Writer (Name / Anonymous)', 'Estimated Mark / Grade'],
+    ['', ''],
+    ['What Worked Well', '3 Improvement Stars ⭐⭐⭐\n• \n• \n• '],
+    ['Rewritten Response (Optional)', '']
+  ];
+
+  const table = body.insertTable(idx++, grid);
+  table.setBorderColor('#94A3B8');
+  table.setBorderWidth(1);
+
+  // Row 0, 1 (2 cols)
+  for (let c = 0; c < 2; c++) {
+    const cell = table.getCell(0, c);
+    cell.setPaddingTop(8); cell.setPaddingBottom(8); cell.setPaddingLeft(10); cell.setPaddingRight(10);
+    cell.setBackgroundColor('#EFF6FF');
+    const p = cell.getChild(0).asParagraph();
+    p.setFontFamily('Inter'); p.setFontSize(12); p.setBold(true); p.setForegroundColor('#1E3A8A');
+  }
+  for (let c = 0; c < 2; c++) {
+    const cell = table.getCell(1, c);
+    cell.setPaddingTop(8); cell.setPaddingBottom(8); cell.setPaddingLeft(10); cell.setPaddingRight(10);
+    cell.setBackgroundColor('#FFFFFF');
+    const p = cell.getChild(0).asParagraph();
+    p.setFontFamily('Inter'); p.setFontSize(12); p.setForegroundColor('#1E293B');
+  }
+
+  // Row 2 (What worked well & Bulleted Stars)
+  for (let c = 0; c < 2; c++) {
+    const cell = table.getCell(2, c);
+    cell.setPaddingTop(8); cell.setPaddingBottom(8); cell.setPaddingLeft(10); cell.setPaddingRight(10);
+    cell.setBackgroundColor(c === 0 ? '#EFF6FF' : '#FFFFFF');
+    const p = cell.getChild(0).asParagraph();
+    p.setFontFamily('Inter'); p.setFontSize(12);
+    if (c === 0) { p.setBold(true); p.setForegroundColor('#1E3A8A'); }
+    else { p.setForegroundColor('#1E293B'); }
+  }
+
+  // Row 3 (Full width Rewritten Response)
+  const fullCell = table.getCell(3, 0);
+  table.mergeCells(3, 0, 1, 2);
+  fullCell.setPaddingTop(8); fullCell.setPaddingBottom(20); fullCell.setPaddingLeft(10); fullCell.setPaddingRight(10);
+  fullCell.setBackgroundColor('#EFF6FF');
+  const fp = fullCell.getChild(0).asParagraph();
+  fp.setFontFamily('Inter'); fp.setFontSize(12); fp.setBold(true); fp.setForegroundColor('#1E3A8A');
+  fp.setText('Rewritten Response (Optional)');
+  const subP = fullCell.appendParagraph('\n');
+  subP.setFontFamily('Inter'); subP.setFontSize(12); subP.setForegroundColor('#1E293B');
+
+  body.insertParagraph(idx++, '').setSpacingAfter(6);
+}
+/**
+ * 9. UPLOAD ERRORBOOK
+ */
+function insertHomeworkSubmission() {
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  body.insertHorizontalRule(idx++);
+
+  const h = body.insertParagraph(idx++, 'Upload EROORBOOK');
+  h.setFontFamily('Georgia');
+  h.setFontSize(14);
+  h.setBold(true);
+  h.setForegroundColor('#1E3A8A');
+  h.setSpacingBefore(6);
+  h.setSpacingAfter(4);
+
+  const p1 = body.insertParagraph(idx++, '• Upload completed work to Google Classroom.');
+  p1.setFontFamily('Inter');
+  p1.setFontSize(12);
+  p1.setForegroundColor('#334155');
+  p1.setSpacingAfter(3);
+
+  const p2 = body.insertParagraph(idx++, '• Update your Errorbook');
+  p2.setFontFamily('Inter');
+  p2.setFontSize(12);
+  p2.setForegroundColor('#334155');
+  p2.setSpacingAfter(4);
+
+}
+
+/**
+ * 10. CONTACT
+ */
+function insertFeedbackContact() {
+  const body = DocumentApp.getActiveDocument().getBody();
+  let idx = getSafeInsertIndex(body);
+
+  body.insertHorizontalRule(idx++);
+
+  const h = body.insertParagraph(idx++, 'Contact');
+  h.setFontFamily('Georgia');
+  h.setFontSize(14);
+  h.setBold(true);
+  h.setForegroundColor('#1E3A8A');
+  h.setSpacingBefore(6);
+  h.setSpacingAfter(4);
+
+  const p1 = body.insertParagraph(idx++, '• Feel free to email me if you have any questions or suggestions!');
+  p1.setFontFamily('Inter');
+  p1.setFontSize(12);
+  p1.setForegroundColor('#334155');
+  p1.setSpacingAfter(3);
+
+  const p2 = body.insertParagraph(idx++, '• Contact: ');
+  p2.setFontFamily('Inter');
+  p2.setFontSize(12);
+  p2.setBold(true);
+  p2.setForegroundColor('#B45309');
+  p2.setSpacingAfter(4);
+}
